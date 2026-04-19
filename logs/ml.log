@@ -1,0 +1,7 @@
+
+
+===== 2026-04-19 19:25:27 =====
+INFO:     Started server process [7576]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)

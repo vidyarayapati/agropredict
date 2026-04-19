@@ -1,0 +1,48 @@
+version: "3.9"
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  ml_model:
+    build: ./ml_model
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    command: uvicorn app:app --host 0.0.0.0 --port 8000
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    env_file: .env
+    environment:
+      PYTHONUNBUFFERED: "1"
+      MONGO_URI: mongodb://mongodb:27017
+      ML_API_URL: http://ml_model:8000
+    depends_on:
+      - mongodb
+      - ml_model
+    command: uvicorn main:app --host 0.0.0.0 --port 5000
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      AGRO_API_URL: http://backend:5000
+      AGRO_ML_URL: http://ml_model:8000
+    depends_on:
+      - backend
+    command: >
+      streamlit run app.py
+      --server.port 8501
+      --server.address 0.0.0.0
+
+volumes:
+  mongo_data:
